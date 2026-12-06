@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "Factory Floor Traffic & Bay Interlock API",
+    "_postman_id": "7f3c8d10-9a4e-4b2c-8e11-factory-traffic-v1",
+    "description": "Complete REST API collection for the Factory Floor Traffic & Bay Interlock System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "junctionId",
+      "value": "JUNCTION_A"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "2. List All Junctions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/junctions",
+          "host": ["{{baseUrl}}"],
+          "path": ["junctions"]
+        }
+      }
+    },
+    {
+      "name": "3. Create Dynamic Junction (JUNCTION_B)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"JUNCTION_B\",\n  \"name\": \"Bay B Automated Pallet Crossing\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/junctions",
+          "host": ["{{baseUrl}}"],
+          "path": ["junctions"]
+        }
+      }
+    },
+    {
+      "name": "4. Get Single Junction State",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/junctions/{{junctionId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["junctions", "{{junctionId}}"]
+        }
+      }
+    },
+    {
+      "name": "5. Telemetry - Vehicle Arrived (Truck)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt-truck-001\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"event_type\": \"VEHICLE_ARRIVED\",\n  \"direction\": \"EAST_WEST\",\n  \"vehicle_id\": \"TRK-104\",\n  \"vehicle_type\": \"TRUCK\",\n  \"sequence_no\": 1,\n  \"timestamp\": 1765060000000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/telemetry/events",
+          "host": ["{{baseUrl}}"],
+          "path": ["telemetry", "events"]
+        }
+      }
+    },
+    {
+      "name": "6. Telemetry - Vehicle Arrived (Emergency Preemption)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt-emg-001\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"event_type\": \"VEHICLE_ARRIVED\",\n  \"direction\": \"EAST_WEST\",\n  \"vehicle_id\": \"AMB-911\",\n  \"vehicle_type\": \"EMERGENCY\",\n  \"sequence_no\": 2,\n  \"timestamp\": 1765060005000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/telemetry/events",
+          "host": ["{{baseUrl}}"],
+          "path": ["telemetry", "events"]
+        }
+      }
+    },
+    {
+      "name": "7. Telemetry - Vehicle Cleared",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt-clr-001\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"event_type\": \"VEHICLE_CLEARED\",\n  \"direction\": \"EAST_WEST\",\n  \"vehicle_id\": \"AMB-911\",\n  \"vehicle_type\": \"EMERGENCY\",\n  \"sequence_no\": 3,\n  \"timestamp\": 1765060015000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/telemetry/events",
+          "host": ["{{baseUrl}}"],
+          "path": ["telemetry", "events"]
+        }
+      }
+    },
+    {
+      "name": "8. Operator Command - Manual Green Request",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"command\": \"MANUAL_GREEN_REQUEST\",\n  \"direction\": \"NORTH_SOUTH\",\n  \"operator_id\": \"op-lead-1\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/junctions/{{junctionId}}/commands",
+          "host": ["{{baseUrl}}"],
+          "path": ["junctions", "{{junctionId}}", "commands"]
+        }
+      }
+    },
+    {
+      "name": "9. Operator Command - Return to Automatic",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"command\": \"RETURN_TO_AUTOMATIC\",\n  \"operator_id\": \"op-lead-1\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/junctions/{{junctionId}}/commands",
+          "host": ["{{baseUrl}}"],
+          "path": ["junctions", "{{junctionId}}", "commands"]
+        }
+      }
+    },
+    {
+      "name": "10. Controller Sim - ACK",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"status\": \"ACK\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/controller/ack",
+          "host": ["{{baseUrl}}"],
+          "path": ["controller", "ack"]
+        }
+      }
+    },
+    {
+      "name": "11. Controller Sim - NACK (Force DEGRADED)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"status\": \"NACK\",\n  \"reason\": \"Interlock relay fault\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/controller/ack",
+          "host": ["{{baseUrl}}"],
+          "path": ["controller", "ack"]
+        }
+      }
+    },
+    {
+      "name": "12. Controller Sim - DELAYED_ACK (>3s Watchdog Timeout)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"status\": \"DELAYED_ACK\",\n  \"delay_ms\": 4500\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/controller/ack",
+          "host": ["{{baseUrl}}"],
+          "path": ["controller", "ack"]
+        }
+      }
+    },
+    {
+      "name": "13. Audit History (Filtered)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/junctions/{{junctionId}}/history?mode=AUTOMATIC&limit=50",
+          "host": ["{{baseUrl}}"],
+          "path": ["junctions", "{{junctionId}}", "history"],
+          "query": [
+            { "key": "mode", "value": "AUTOMATIC" },
+            { "key": "limit", "value": "50" }
+          ]
+        }
+      }
+    }
+  ]
+}
+
