@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import {
   Activity,
+  Car,
+  CheckCircle2,
   Cpu,
+  Flame,
+  Forklift,
   Hand,
   Loader2,
   Play,
   RotateCcw,
   ShieldAlert,
+  Truck,
   Zap,
 } from 'lucide-react';
 import { sendControllerAck, sendOperatorCommand, sendTelemetryEvent } from '../api';
@@ -23,6 +28,25 @@ interface ControlPanelProps {
   onRefresh: () => Promise<void>;
   onError: (msg: string) => void;
 }
+
+const VEHICLE_OPTIONS: Array<{
+  type: VehicleType;
+  label: string;
+  weight: string;
+  icon: typeof Truck;
+  accent: string;
+}> = [
+  { type: 'TRUCK', label: 'Truck', weight: '+30', icon: Truck, accent: 'text-sky-400' },
+  { type: 'FORKLIFT', label: 'Forklift', weight: '+20', icon: Forklift, accent: 'text-amber-400' },
+  {
+    type: 'EMPLOYEE_VEHICLE',
+    label: 'Employee',
+    weight: '+10',
+    icon: Car,
+    accent: 'text-slate-300',
+  },
+  { type: 'EMERGENCY', label: 'Emergency', weight: '+1000', icon: Flame, accent: 'text-rose-400' },
+];
 
 export function ControlPanel({ junction, onRefresh, onError }: ControlPanelProps) {
   const [direction, setDirection] = useState<SignalPhase>('NORTH_SOUTH');
@@ -183,41 +207,59 @@ export function ControlPanel({ junction, onRefresh, onError }: ControlPanelProps
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-        <div className="mb-3 flex items-center gap-2">
-          <Activity className="h-4 w-4 text-sky-400" />
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-            Telemetry Simulator
-          </h2>
+      <div className="rounded-xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-xl backdrop-blur">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-sky-400" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
+              Telemetry Simulator
+            </h2>
+          </div>
+          <span className="font-mono text-[10px] text-slate-400">
+            Next Seq #{junction.lastSequenceNo + 1}
+          </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-slate-400">Corridor</label>
-            <select
-              value={direction}
-              onChange={(e) => setDirection(e.target.value as SignalPhase)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+        <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-1">
+          {(['NORTH_SOUTH', 'EAST_WEST'] as const).map((phase) => (
+            <button
+              key={phase}
+              type="button"
+              onClick={() => setDirection(phase)}
+              className={`rounded-md px-2.5 py-1.5 font-mono text-xs font-semibold transition ${
+                direction === phase
+                  ? 'bg-sky-600 text-white shadow'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
             >
-              <option value="NORTH_SOUTH">NORTH_SOUTH</option>
-              <option value="EAST_WEST">EAST_WEST</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-slate-400">
-              Vehicle Type
-            </label>
-            <select
-              value={vehicleType}
-              onChange={(e) => setVehicleType(e.target.value as VehicleType)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
-            >
-              <option value="TRUCK">TRUCK (wt 30)</option>
-              <option value="FORKLIFT">FORKLIFT (wt 20)</option>
-              <option value="EMPLOYEE_VEHICLE">EMPLOYEE_VEHICLE (wt 10)</option>
-              <option value="EMERGENCY">EMERGENCY (wt 1000)</option>
-            </select>
-          </div>
+              {phase === 'NORTH_SOUTH' ? 'NORTH / SOUTH' : 'EAST / WEST'}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          {VEHICLE_OPTIONS.map((opt) => {
+            const Icon = opt.icon;
+            const active = vehicleType === opt.type;
+            return (
+              <button
+                key={opt.type}
+                type="button"
+                onClick={() => setVehicleType(opt.type)}
+                className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left transition ${
+                  active
+                    ? 'border-sky-500/70 bg-sky-950/50 text-slate-100'
+                    : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-xs font-semibold">
+                  <Icon className={`h-3.5 w-3.5 ${opt.accent}`} />
+                  {opt.label}
+                </span>
+                <span className="font-mono text-[10px] text-slate-400">{opt.weight}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -225,7 +267,7 @@ export function ControlPanel({ junction, onRefresh, onError }: ControlPanelProps
             type="button"
             disabled={busyAction !== null}
             onClick={() => handleDispatchVehicle('VEHICLE_ARRIVED')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white shadow transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busyAction === 'VEHICLE_ARRIVED' ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -250,18 +292,28 @@ export function ControlPanel({ junction, onRefresh, onError }: ControlPanelProps
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+      <div className="rounded-xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-xl backdrop-blur">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Hand className="h-4 w-4 text-amber-400" />
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
               Operator Intents
             </h2>
           </div>
-          {isTransitioning && (
-            <span className="font-mono text-[10px] font-semibold text-amber-300">
+          {isTransitioning ? (
+            <span className="rounded bg-amber-950/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
               LOCKED MID-CLEARANCE
             </span>
+          ) : isEmergency ? (
+            <span className="rounded bg-rose-950/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-300">
+              EMERGENCY LOCK
+            </span>
+          ) : isDegraded ? (
+            <span className="rounded bg-red-950/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-red-300">
+              DEGRADED LOCK
+            </span>
+          ) : (
+            <span className="font-mono text-[10px] text-slate-400">60s Manual TTL</span>
           )}
         </div>
 
@@ -298,12 +350,15 @@ export function ControlPanel({ junction, onRefresh, onError }: ControlPanelProps
         </button>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-        <div className="mb-3 flex items-center gap-2">
-          <Cpu className="h-4 w-4 text-purple-400" />
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-            PLC Controller Fault Sim
-          </h2>
+      <div className="rounded-xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-xl backdrop-blur">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Cpu className="h-4 w-4 text-purple-400" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
+              PLC Watchdog Simulation
+            </h2>
+          </div>
+          <span className="font-mono text-[10px] text-slate-400">Timeout: 3000ms</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -342,15 +397,23 @@ export function ControlPanel({ junction, onRefresh, onError }: ControlPanelProps
         </div>
       </div>
 
-      <div className="rounded-xl border border-indigo-500/40 bg-indigo-950/25 p-4">
-        <div className="mb-2 flex items-center gap-2">
-          <Zap className="h-4 w-4 text-indigo-400" />
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-indigo-200">
-            Concurrency Verification
-          </h2>
+      <div className="rounded-xl border border-indigo-500/40 bg-indigo-950/30 p-4 shadow-xl backdrop-blur">
+        <div className="mb-1.5 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-indigo-400" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-indigo-200">
+              Concurrency Stress Test
+            </h2>
+          </div>
+          {stressResults && (
+            <span className="inline-flex items-center gap-1 rounded bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+              <CheckCircle2 className="h-3 w-3" />
+              Serialized
+            </span>
+          )}
         </div>
         <p className="mb-3 text-xs text-slate-400">
-          Fires 5 simultaneous <code className="text-indigo-300">Promise.all</code> requests
+          Dispatches 5 simultaneous <code className="text-indigo-300">Promise.all</code> requests
           (Forklift + Out-of-order Truck + Emergency + Manual + Duplicate ID).
         </p>
 
@@ -369,7 +432,7 @@ export function ControlPanel({ junction, onRefresh, onError }: ControlPanelProps
         </button>
 
         {stressResults && (
-          <div className="mt-3 space-y-1.5 rounded-lg border border-slate-800 bg-slate-950/90 p-2.5">
+          <div className="mt-3 space-y-1.5 rounded-lg border border-slate-800 bg-slate-950/95 p-2.5">
             {stressResults.map((r) => (
               <div
                 key={r.label}
@@ -393,4 +456,3 @@ export function ControlPanel({ junction, onRefresh, onError }: ControlPanelProps
     </div>
   );
 }
-
