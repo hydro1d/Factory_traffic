@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: factory-traffic-interlock
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm --prefix backend install --include=dev && npm --prefix frontend install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DB_PATH
+        value: /tmp/factory_traffic.db

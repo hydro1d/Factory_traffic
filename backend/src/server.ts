@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express, { Express } from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { createApiRouter, errorHandler } from './api/routes.js';
 import { JunctionEngine } from './domain/JunctionEngine.js';
@@ -20,6 +21,7 @@ export async function createApp(options: {
   ackTimeoutMs?: number;
   autoAckDelayMs?: number;
   schedulerIntervalMs?: number;
+  serveFrontend?: boolean;
 } = {}): Promise<AppRuntime> {
   const dbPath = options.dbPath ?? process.env.DB_PATH ?? path.resolve(process.cwd(), 'factory_traffic.db');
   const db = new TrafficDatabase(dbPath);
@@ -37,6 +39,19 @@ export async function createApp(options: {
   app.use(cors());
   app.use(express.json({ limit: '256kb' }));
   app.use('/api', createApiRouter(service));
+
+  const frontendDist = path.resolve(import.meta.dirname, '../../frontend/dist');
+  if (options.serveFrontend !== false && fs.existsSync(frontendDist)) {
+    app.use(express.static(frontendDist));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) {
+        next();
+        return;
+      }
+      res.sendFile(path.join(frontendDist, 'index.html'));
+    });
+  }
+
   app.use(errorHandler);
 
   return { app, service, db };
