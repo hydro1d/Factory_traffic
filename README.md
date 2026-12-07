@@ -2,6 +2,9 @@
 
 A fault-tolerant, event-driven industrial bay intersection controller and SCADA operator console built with Node.js, TypeScript, Express, SQLite (`better-sqlite3`), Zod, React, Vite, and Tailwind CSS.
 
+- **Live Deployment (Render):** https://factory-traffic-interlock-rjs5.onrender.com/
+- **API Collection (Postman):** https://www.postman.com/sourabh31-swe-2425161/sourabh-barua-ananyo-s-workspace/collection/7rkv51f/factory-floor-traffic-bay-interlock-api
+
 ## Quick Start
 
 ### Option A: Single-Command Boot (Root)
@@ -128,6 +131,10 @@ On startup (`JunctionService.bootstrap()`):
 ## 6. AI/Tool Usage
 
 AI assistance was used transparently as an engineering productivity multiplier while human engineering judgment governed safety boundaries and concurrency design:
+
+- **AI Assistant:** [Google Antigravity](https://antigravity.google/) (powered by Gemini)
+- **API Testing & Collection:** [Postman](https://www.postman.com/) — [Factory Floor Traffic & Bay Interlock Collection](https://www.postman.com/sourabh31-swe-2425161/sourabh-barua-ananyo-s-workspace/collection/7rkv51f/factory-floor-traffic-bay-interlock-api)
+- **Cloud Hosting:** [Render](https://render.com/) via [render.yaml](render.yaml)
 - **Human-Governed Architecture:** Domain/infrastructure separation, per-junction Promise-queue locking strategy, timer generation token invalidation, `DEGRADED` auto-ACK latch behavior, and crash-recovery semantics (`YELLOW`/`ALL_RED` fallback to `ALL_RED`) were explicitly specified and verified.
 - **AI-Assisted Execution:** Used to scaffold TypeScript boilerplate, Zod validation schemas, Tailwind SCADA layout components, Vitest unit/integration test suites, and `api-collection.json` / `README.md` formatting, with every test assertion and edge case reviewed and executed against real SQLite transactions.
 
